@@ -1,0 +1,79 @@
+logging:
+  freq: 50
+  path: LogFiles
+  project: 'pooler_transformer'
+  eid: 'expVb_vit_2_8bs_fv8'
+  wandb:
+    activate: True
+    team: "dde"
+  monitor_metric: "val/wAUC"
+
+training:
+  seed: 1994
+  gpus: [0]
+  epochs: 60
+  batch_size: 64
+  amp_level: "O1"
+  precision: 16
+
+ckpt:
+  resume_from: null
+  seed_from: null
+  load_fc: True
+  pretrained: False
+
+optimizer:
+  # do not decay batch norm and bias and FC
+  decay_not_bias_norm: 0
+  # initial learning rate
+  lr: 1e-3
+  # eps for adaptive optimizers
+  eps: 1e-4
+  # Name of LR scheduler
+  lr_scheduler_name: 'onecycle'
+  # Name of optimizer
+  name: 'adamw'
+  # Optimizer weight decay
+  weight_decay: 1e-2
+
+model:
+  backbone: simple_vit
+  version: test
+  # name of surgery function
+  surgery: null
+
+# Dataset should comply with a following directory hierarchy 
+# $data_path/
+#     $desc.class1/
+#         $train_id/
+#         $val_id/
+#         $test_id/
+#     ...
+#     $desc.classN/
+#         $train_id/
+#         $val_id/
+#         $test_id/
+dataset:
+  size: 50
+  num_workers: 6
+  train_idx: [0, 8000]
+  val_idx: [8000, 10000]
+  tst_idx: [10000, 15000]
+  bag_sizes: [2, 4, 8]
+  stego_pkls: [
+    '/media/bs_spat/bags/split2AB_cont_trans_v2/hill_0.8_bpp/ims/p_1_bs_2/features_q_1.pkl',
+    '/media/bs_spat/bags/split2AB_cont_trans_v2/hill_0.476_bpp/ims/p_1_bs_4/features_q_1.pkl',
+    '/media/bs_spat/bags/split2AB_cont_trans_v2/hill_0.283_bpp/ims/p_1_bs_8/features_q_1.pkl',
+  ]
+  cover_pkl: '/media/bs_spat/split2/cover_features_srnet1.pkl'
+  fv: 'v8'
+  stego_entropies: [
+    '/media/bs_spat/bags/split2AB_cont_trans_v2/hill_0.8_bpp/ims/p_1_bs_2/entropy_q_1.csv',
+    '/media/bs_spat/bags/split2AB_cont_trans_v2/hill_0.476_bpp/ims/p_1_bs_4/entropy_q_1.csv',
+    '/media/bs_spat/bags/split2AB_cont_trans_v2/hill_0.283_bpp/ims/p_1_bs_8/entropy_q_1.csv',
+  ]
+  cover_entropies: [
+    '/media/bs_spat/bags/split2AB_cont_trans_v2/hill_0.8_bpp/ims/p_1_bs_2/entropy_q_1.csv',
+    '/media/bs_spat/bags/split2AB_cont_trans_v2/hill_0.476_bpp/ims/p_1_bs_4/entropy_q_1.csv',
+    '/media/bs_spat/bags/split2AB_cont_trans_v2/hill_0.283_bpp/ims/p_1_bs_8/entropy_q_1.csv',
+  ]
