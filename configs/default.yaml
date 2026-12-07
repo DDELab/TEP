@@ -1,0 +1,32 @@
+# Paths -----------------------------------------------------------------------
+data:
+  bags: data/bags.csv            # long-format bag table (see README, step 1)
+  root: data/                    # image paths in bags.csv are relative to this
+  features: data/features.npz    # feature cache; created automatically if missing
+  use_alpha: true                # append the per-image payload (column `alpha`) to each feature
+
+extractor:
+  weights: weights/srnet.pt      # frozen SID used to compute per-image features
+  batch_size: 64
+  num_workers: 4
+
+# Pooler (paper settings) ------------------------------------------------------
+model:
+  depth: 6                       # encoder blocks
+  heads: 8
+  dim_head: 64
+  mlp_dim: 2048                  # hidden size of the FC block in each encoder
+  dropout: 0.1
+
+# Training ---------------------------------------------------------------------
+train:
+  epochs: 60
+  batch_size: 64                 # bag pairs per batch (=128 bags)
+  lr: 1.0e-3                     # peak LR of the one-cycle schedule
+  weight_decay: 1.0e-2
+  eps: 1.0e-4                    # AdamW epsilon
+  warmup_epochs: 4               # one-cycle ramp-up length
+  same_size_batches: false       # true: one bag size per batch (paper); false: mix sizes + padding
+  num_workers: 0                 # features are in memory; worker processes rarely help here
+  seed: 1994
+  out_dir: runs/tep
